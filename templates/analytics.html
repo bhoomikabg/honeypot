@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Honeypot Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: #020617;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    h2, h3 {
+      margin-bottom: 15px;
+    }
+
+    .chart-container {
+      width: 320px;
+      height: 320px;
+      margin: 0 auto 30px auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+      background: #020617;
+    }
+
+    th {
+      background: #1e293b;
+      color: #e5e7eb;
+      text-align: left;
+      padding: 10px;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #334155;
+    }
+
+    tr:nth-child(even) {
+      background: #020617;
+    }
+
+    tr:hover {
+      background: #1e293b;
+    }
+
+    a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .back {
+      text-align: right;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>📊 Honeypot Analytics</h2>
+
+  <h3>Attack Distribution</h3>
+
+  {% if labels and counts %}
+  <div class="chart-container">
+    <canvas id="attackChart"></canvas>
+  </div>
+
+  <script>
+    const attackLabels = {{ labels | tojson }};
+    const attackCounts = {{ counts | tojson }};
+
+    const ctx = document.getElementById("attackChart");
+
+    new Chart(ctx, {
+      type: "pie",
+      data: {
+        labels: attackLabels,
+        datasets: [{
+          data: attackCounts,
+          backgroundColor: [
+  "#94a3b8",
+  "#38bdf8",
+  "#34d399",
+  "#fbbf24",
+  "#fb7185",
+  "#c084fc"
+]
+
+
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: "#e5e7eb"
+            }
+          }
+        }
+      }
+    });
+  </script>
+  {% else %}
+    <p>No attack data available yet.</p>
+  {% endif %}
+
+  <h3>Attack Counts</h3>
+  <table>
+    <tr>
+      <th>Attack Type</th>
+      <th>Count</th>
+    </tr>
+    {% for attack, count in attack_counts %}
+    <tr>
+      <td>{{ attack }}</td>
+      <td>{{ count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h3>Recent Attacks</h3>
+  <table>
+    <tr>
+      <th>Timestamp</th>
+      <th>Attack Type</th>
+      <th>Prompt</th>
+    </tr>
+    {% for t, attack, prompt in recent_attacks %}
+    <tr>
+      <td>{{ t }}</td>
+      <td>{{ attack }}</td>
+      <td>{{ prompt }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="back">
+    <a href="/dashboard">⬅ Back to Dashboard</a>
+  </div>
+</div>
+
+</body>
+</html>
