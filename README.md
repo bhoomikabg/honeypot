@@ -19,4 +19,6 @@ A web-based honeypot designed to detect, classify, and analyze malicious prompts
 
 ## How to Run
 ```bash
+python -m venv venv
+venv\Scripts\activate
 python app.py
